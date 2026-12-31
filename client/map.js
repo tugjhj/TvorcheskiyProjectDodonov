@@ -12,7 +12,10 @@ function style({properties:{layer, kind}}) {
 }
 
 async function showMap(element) {
-  const response = await fetch('/api/map');
+  const saved = document.getElementById('district');
+  const response = saved
+    ? Response.json({ features: JSON.parse(saved.textContent), source: 'local' })
+    : await fetch('/api/map');
   if (!response.ok) throw new Error('Ошибка карты');
   const {features,source} = await response.json();
   const bounds = [[55.7771,49.109],[55.786,49.130]];

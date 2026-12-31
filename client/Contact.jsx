@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { ArrowUpRight, Check } from 'lucide-react';
 
 export function Contact({ draft, setDraft }) {
+  const offline = Boolean(document.getElementById('district'));
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   async function send(event) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || offline) return;
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
     setPending(true);
@@ -40,7 +41,8 @@ export function Contact({ draft, setDraft }) {
       </div>
       <label>Сообщение<textarea name="message" rows="4" value={draft} onChange={e => setDraft(e.target.value)}
         required minLength={10} maxLength={2000} placeholder="От 10 символов"/></label>
-      <button className="pill solid" type="submit">{pending ? 'Отправляем…' : 'Отправить сообщение'} <ArrowUpRight size={20}/></button>
+      {offline ? <p>В режиме просмотра можно составить заявку. Для отправки запустите сервер проекта.</p> :
+        <button className="pill solid" type="submit">{pending ? 'Отправляем…' : 'Отправить сообщение'} <ArrowUpRight size={20}/></button>}
     </fieldset>
     <div aria-live="polite" className="notice">
       {feedback?.sent && !draft && <p><Check size={19}/> Ваше сообщение доставлено в студию.</p>}
