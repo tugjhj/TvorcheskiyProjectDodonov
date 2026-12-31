@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лютик — цветочная студия в Казани</title>
+  <meta name="description" content="Сезонные букеты, цветочные композиции и свадебная флористика с доставкой по Казани.">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/images/lutik.webp" as="image">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body id="top">
+<%
+const navigation = [['gallery','Каталог'],['studio','О студии'],['news','Новости'],['contacts','Контакты']];
+const displayDate = new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
+%>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="logo" href="#top"><img src="/mark.svg" alt="" width="44" height="44">Лютик</a>
+      <nav id="nav" aria-label="Основное меню">
+        <% for (const [id,label] of navigation) { %>
+          <a href="#<%=id%>"><%=label%></a>
+        <% } %>
+      </nav>
+      <div class="actions">
+        <div id="saved-button"></div>
+        <a class="pill outline" href="#contacts">Связаться <svg class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        <button class="menu" type="button" aria-controls="nav" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <img class="scene" src="/images/lutik.webp" alt="Коралловые пионы, оранжевые маки, ранункулюсы и ромашки" fetchpriority="high">
+      <div class="wrap">
+        <div class="eyebrow">Цветочная студия в Казани</div>
+        <h1 id="headline">Букеты<br><em>по сезону</em></h1>
+        <p>Собираем букеты из свежих цветов<br class="wide"> и доставляем по Казани каждый день.</p>
+        <a class="pill solid" href="#gallery">Выбрать букет <svg class="icon" viewBox="0 0 24 24"><path d="M2 12h20m-8-8 8 8-8 8"/></svg></a>
+      </div>
+    </section>
+    <section class="wrap section" id="gallery" aria-label="Каталог цветов">
+      <div id="pieces" data-items="<%=JSON.stringify(works)%>">
+        <h2>Каталог</h2>
+        <div class="grid">
+          <% for (const work of works) { %>
+            <figure><img loading="lazy" src="<%=work.image%>" alt="<%=work.title%>"><figcaption><%=work.title%></figcaption></figure>
+          <% } %>
+        </div>
+      </div>
+    </section>
+    <section id="studio" class="studio section">
+      <div class="wrap duo">
+        <img src="/images/hands.webp" alt="Флорист подбирает цветы для букета" loading="lazy">
+        <div>
+          <div class="eyebrow">Лютик · Казань</div>
+          <h2>О студии</h2>
+          <p>В «Лютике» утро начинается с разбора свежей поставки. Весной ставим у окна охапки тюльпанов, в июне встречаем местные пионы, а к осени заполняем студию георгинами.</p>
+          <p>Расскажите, кому вы выбираете цветы, какие оттенки любите и на какую сумму рассчитываете. Мы предложим состав, соберём букет и пришлём фотографию перед доставкой.</p>
+          <a class="link" href="#contacts">Обсудить букет <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        </div>
+      </div>
+    </section>
+    <section id="news" class="section wrap">
+      <h2>Новости</h2>
+      <div class="news-grid">
+        <% for (const post of news) { %>
+          <article>
+            <img src="<%=post.image%>" alt="" loading="lazy">
+            <time datetime="<%=post.date%>"><%=displayDate.format(new Date(post.date))%></time>
+            <h3><%=post.title%></h3>
+            <p><%=post.body.split('\n')[0]%></p>
+            <button type="button" class="link read" data-post="<%=post.id%>" aria-label="Читать новость «<%=post.title%>»">Читать дальше <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
+            <dialog class="story" id="post-<%=post.id%>" aria-labelledby="title-<%=post.id%>">
+              <button type="button" class="round close" aria-label="Закрыть">×</button>
+              <img src="<%=post.image%>" alt="" loading="lazy">
+              <div>
+                <time datetime="<%=post.date%>"><%=displayDate.format(new Date(post.date))%></time>
+                <h3 id="title-<%=post.id%>"><%=post.title%></h3>
+                <p><%=post.body%></p>
+              </div>
+            </dialog>
+          </article>
+        <% } %>
+        <% if (!news.length) { %><p>Пока нет публикаций.</p><% } %>
+      </div>
+    </section>
+    <section id="contacts" class="contacts section">
+      <div class="wrap duo">
+        <div>
+          <h2>Контакты</h2>
+          <p>Казань, ул. Каюма Насыри<br>Ежедневно с 9:00 до 20:00</p>
+          <div class="location">
+            <div id="map" aria-label="Район студии на карте Казани"></div>
+            <a class="map-link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=55.78038&amp;mlon=49.11623#map=17/55.78038/49.11623">Открыть карту</a>
+          </div>
+        </div>
+        <div id="contact-form"><noscript>Чтобы написать нам, включите JavaScript в браузере.</noscript></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap bar">
+      <a class="logo" href="#top"><img src="/mark.svg" width="44" height="44" alt="">Лютик</a>
+      <nav aria-label="Меню в подвале">
+        <% for (const [id,label] of navigation) { %>
+          <a href="#<%=id%>"><%=label%></a>
+        <% } %>
+      </nav>
+      <a href="#top" class="link">Наверх <svg class="icon" viewBox="0 0 24 24"><path d="M12 22V2M4 10l8-8 8 8"/></svg></a>
+    </div>
+    <div class="wrap fineprint"><small>© <%=new Date().getFullYear()%> Лютик. Цветочная студия</small><a href="/admin">Вход для флориста</a></div>
+  </footer>
+</body>
+</html>
