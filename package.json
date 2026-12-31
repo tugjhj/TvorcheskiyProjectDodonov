@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node build.js",
+    "demo": "node preview.js",
     "prestart": "npm run build",
     "start": "node --use-env-proxy --use-system-ca server.js",
     "pretest": "npm run build",
