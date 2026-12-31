@@ -1,0 +1,144 @@
+<%
+  const gallery = view === 'works';
+  const inbox = view === 'messages';
+  const sections = {
+    works: { label: 'Каталог', heading: 'Каталог студии', entries: works, noun: 'позицию' },
+    news: { label: 'Новости', heading: 'Новости студии', entries: news, noun: 'новость' },
+    messages: { label: 'Сообщения', heading: 'Входящие сообщения', entries: messages, noun: 'сообщение' }
+  };
+  const page = sections[view];
+  const formatDate = new Intl.DateTimeFormat('ru-RU', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+%>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title><%= page.label %> · Управление сайтом — Лютик</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/admin.css">
+  <script defer src="/admin.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/"><img src="/mark.svg" width="40" height="40" alt="">Лютик</a>
+      <a class="back" href="/">На сайт</a>
+      <form method="post" action="/admin/logout">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="secondary" type="submit">Выйти</button>
+      </form>
+    </div>
+    <nav class="wrap" aria-label="Разделы панели управления">
+      <% for (const [key, section] of Object.entries(sections)) { %>
+        <a href="/admin?view=<%= key %>" <% if (key === view) { %>aria-current="page"<% } %>>
+          <%= section.label %> <span><%= section.entries.length %></span>
+        </a>
+      <% } %>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1><%= page.heading %></h1>
+      <% if (!inbox) { %>
+        <button class="primary" type="button" data-edit>
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+          Добавить <%= page.noun %>
+        </button>
+      <% } %>
+    </div>
+    <noscript><p class="notice">Включите JavaScript для управления записями.</p></noscript>
+    <% if (error) { %><p role="alert" class="notice error"><%= error %></p><% } %>
+    <% if (success) { %><p role="status" class="notice"><%= success %></p><% } %>
+    <% if (!page.entries.length) { %>
+      <p class="empty"><%= inbox ? 'Здесь появятся обращения из формы обратной связи.' : gallery ? 'В каталоге пока нет позиций.' : 'Пока нет опубликованных новостей.' %></p>
+    <% } %>
+    <% for (const item of page.entries) { %>
+      <% const title = inbox ? item.name : item.title; %>
+      <article class="<%= inbox ? 'message' : 'entry' %>" data-id="<%= item.id %>">
+        <% if (!inbox) { %>
+          <img class="thumb" src="<%= item.image %>" width="88" height="88" alt="" loading="lazy">
+        <% } %>
+        <div class="copy">
+          <h2><%= title %></h2>
+          <% if (inbox) { %>
+            <a href="mailto:<%= encodeURIComponent(item.email).replace('%40', '@') %>"><%= item.email %></a>
+            <p><%= item.message %></p>
+          <% } else { %>
+            <p><%= gallery ? item.description : item.body %></p>
+          <% } %>
+        </div>
+        <% if (gallery) { %>
+          <span data-price="<%= item.price %>"><span class="category"><%= item.category %></span><%= item.price ? item.price.toLocaleString('ru-RU') + ' ₽' : 'По запросу' %></span>
+        <% } else if (inbox) { %>
+          <time datetime="<%= item.createdAt %>"><%= formatDate.format(new Date(item.createdAt)) %>, <%= new Date(item.createdAt).toISOString().slice(11, 16) %> UTC</time>
+        <% } else { %>
+          <time datetime="<%= item.date %>"><%= formatDate.format(new Date(item.date)) %></time>
+        <% } %>
+        <div class="actions">
+          <% if (!inbox) { %>
+            <button type="button" class="secondary" data-edit aria-label="Изменить «<%= title %>»">Изменить</button>
+          <% } %>
+          <button type="button" class="icon remove" data-delete
+            aria-label="Удалить <%= page.noun %> <%= inbox ? 'от ' : '' %>«<%= title %>»" title="Удалить">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7"/>
+            </svg>
+          </button>
+        </div>
+      </article>
+    <% } %>
+  </main>
+  <% if (!inbox) { %>
+    <dialog id="editor" aria-labelledby="editor-heading">
+      <form method="post" action="/admin/<%= view %>" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <h2 id="editor-heading" data-noun="<%= page.noun %>"></h2>
+        <label for="title"><%= gallery ? 'Название' : 'Заголовок' %></label>
+        <input id="title" name="title" required minlength="2" maxlength="120" autofocus>
+        <% if (gallery) { %>
+          <label for="category">Категория</label>
+          <select id="category" name="category" required>
+            <% for (const category of ['Букеты', 'Композиции', 'Свадебные']) { %>
+              <option><%= category %></option>
+            <% } %>
+          </select>
+          <label for="price">Цена в рублях (0 — по запросу)</label>
+          <input type="number" id="price" name="price" min="0" max="1000000" step="1" required>
+          <label for="description">Описание</label>
+          <textarea id="description" name="description" rows="3" required minlength="5" maxlength="600"></textarea>
+        <% } else { %>
+          <label for="date">Дата публикации</label>
+          <input id="date" name="date" type="date" required>
+          <label for="body">Текст новости</label>
+          <textarea id="body" name="body" rows="5" required minlength="10" maxlength="5000"></textarea>
+        <% } %>
+        <label for="image" id="image-label">Фотография</label>
+        <div class="upload">
+          <img id="preview" alt="Предпросмотр" width="72" height="72" hidden>
+          <div>
+            <input id="image" type="file" name="image" accept="image/png,image/webp,image/jpeg" aria-describedby="hint">
+            <small id="hint">JPEG, PNG или WebP без анимации, до 5 МБ и 24 Мп.</small>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" data-close>Отмена</button>
+          <button type="submit" class="primary">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+  <% } %>
+  <dialog id="confirm-delete" aria-labelledby="delete-heading">
+    <form method="post" action="/admin/<%= view %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2 id="delete-heading">Удалить <%= page.noun %>?</h2>
+      <p><%= inbox ? 'Отправитель' : 'Публикация' %> — «<span id="delete-title"></span>». Отменить удаление будет нельзя.</p>
+      <div class="actions">
+        <button type="button" class="secondary" data-close autofocus>Отмена</button>
+        <button type="submit" class="primary">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

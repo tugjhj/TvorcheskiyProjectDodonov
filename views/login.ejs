@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Вход в панель управления — Лютик</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/admin.css">
+  <script defer src="/admin.js"></script>
+</head>
+<body class="login">
+  <main>
+    <a class="brand" href="/"><img src="/mark.svg" width="40" height="40" alt="">Лютик</a>
+    <form action="/admin/login" method="post" class="login-card">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h1>Панель управления</h1>
+      <% if (error) { %>
+        <p role="alert" class="notice error" id="login-error"><%= error %></p>
+      <% } %>
+      <label for="password">Пароль администратора</label>
+      <div class="password">
+        <input type="password" id="password" name="password" required autofocus minlength="12" maxlength="200"
+               autocomplete="current-password" <% if (error) { %>aria-describedby="login-error"<% } %>>
+        <button id="toggle-password" type="button" class="icon" aria-label="Показать пароль" aria-pressed="false" hidden>
+          <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path class="slash" d="M3 3 21 21"/>
+          </svg>
+        </button>
+      </div>
+      <button class="primary" type="submit">Войти</button>
+    </form>
+    <a class="back" href="/">Вернуться на сайт</a>
+  </main>
+</body>
+</html>
